@@ -67,7 +67,7 @@ class Dispatch(CosCase):
 
     def with_lead(self):
         self.ok(TRACK, "new", "--title", "t", "--text", "x", "--size", "small")
-        self.ok(DISPATCH, "lead", "--cwd", str(self.repo))
+        self.ok(DISPATCH, "lead")
         env = self.env_of_last_tab()
         self.ok(DISPATCH, "assign", "R-1", "--lead", "lead-1")
         return env
@@ -108,13 +108,13 @@ class Dispatch(CosCase):
 
     def test_trust_dialog_then_same_command_continues(self):
         (self.fake / "not_ready").write_text("1")
-        self.assertIn("신뢰", self.fails(DISPATCH, "lead", "--cwd", str(self.repo)))
-        self.assertEqual(self.ok(DISPATCH, "lead", "--cwd", str(self.repo))["session"], "lead-1")
+        self.assertIn("신뢰", self.fails(DISPATCH, "lead"))
+        self.assertEqual(self.ok(DISPATCH, "lead")["session"], "lead-1")
         self.assertEqual(len(self.calls("tab", "create")), 1)
 
     def test_lost_prompt_is_resent_only_when_not_on_screen(self):
         (self.fake / "stalled").write_text("1")
-        self.ok(DISPATCH, "lead", "--cwd", str(self.repo))
+        self.ok(DISPATCH, "lead")
         self.assertEqual(len(self.calls("agent", "prompt")), 2)
         self.ok(TRACK, "new", "--title", "t", "--text", "x", "--size", "small")
         (self.fake / "stalled").write_text("1")
@@ -123,8 +123,8 @@ class Dispatch(CosCase):
         self.assertEqual(len(self.calls("agent", "prompt")), 3)
 
     def test_second_lead_needs_approval_and_stops_at_limit(self):
-        self.ok(DISPATCH, "lead", "--cwd", str(self.repo))
-        self.assertIn("승인", self.fails(DISPATCH, "lead", "--cwd", str(self.repo)))
+        self.ok(DISPATCH, "lead")
+        self.assertIn("승인", self.fails(DISPATCH, "lead"))
         self.assertEqual(self.ok(DISPATCH, "lead", "--approved", "응")["session"], "lead-2")
         self.ok(DISPATCH, "lead", "--approved", "응")
         self.assertIn("최대", self.fails(DISPATCH, "lead", "--approved", "응"))

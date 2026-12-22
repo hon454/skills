@@ -57,8 +57,9 @@ def start_claude(name, pane, settings):
     call("agent", "start", name, "--kind", "claude", "--pane", pane, "--timeout", "45000", "--", *args)
 
 
-def screen(name, lines=60):
-    out = call("agent", "read", name, "--source", "recent-unwrapped", "--lines", str(lines))
+def screen(name):
+    """지금 보이는 화면. 일하는 중에는 지난 화면을 읽을 수 없다."""
+    out = call("agent", "read", name, "--source", "visible")
     return out if isinstance(out, str) else out.get("text") or json.dumps(out, ensure_ascii=False)
 
 

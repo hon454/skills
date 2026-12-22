@@ -20,7 +20,7 @@ disable-model-invocation: true
 
 1. `track.py new`로 사용자의 말을 **원문 그대로** 기록한다. 크거나 되돌리기 비싼 일은 `large`, 나머지는 `small`이다.
 2. `large`는 의도를 한 문장으로 되짚어 사용자의 확인을 받고 스펙 단계로 넘긴다. `small`은 묻지 않고 구현 단계에서 시작한다.
-3. 리드가 없으면 `dispatch.py lead`로 띄우고, `dispatch.py assign`으로 맡긴다. 맡긴 뒤에는 보고를 기다린다.
+3. 리드가 없으면 네가 시작한 폴더에서 `dispatch.py lead`로 띄우고, `dispatch.py assign`으로 맡긴다. 맡긴 뒤에는 보고를 기다린다.
 
 간단한 질문이나 상태 확인은 기록 없이 바로 답한다.
 

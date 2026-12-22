@@ -1,7 +1,7 @@
 """리드와 작업자를 herdr 탭에서 띄우고 지시를 전한다.
 
   chief-of-staff:
-    dispatch.py lead [--cwd 폴더] [--approved 사용자의 말]   리드를 띄운다. 둘째부터는 사용자의 승인이 필요하다
+    dispatch.py lead [--approved 사용자의 말]            지금 폴더에서 리드를 띄운다. 둘째부터는 사용자의 승인이 필요하다
     dispatch.py assign R-1 --lead lead-1                요청을 리드에게 맡긴다
   리드:
     dispatch.py worker T-1 [--in-place]                 brief.md를 다 쓴 작업에 작업자를 띄운다
@@ -14,7 +14,6 @@
 폴더 신뢰 확인에서 멈추면 사용자가 그 탭에서 직접 답한 뒤 같은 명령을 다시 실행한다.
 """
 import argparse
-import os
 import secrets
 import subprocess
 from pathlib import Path
@@ -76,12 +75,13 @@ def launch(name, role, cwd, proof, text, marker):
             raise
         with db.open_db() as con:
             con.execute("UPDATE sessions SET tab=?, pane=? WHERE name=?", (tab, pane, name))
-        try:
+    try:
+        if proof:
             herdr.start_claude(name, pane, settings)
-        except herdr.HerdrError as e:
-            raise store.CosError(f"{name}이(가) 아직 준비되지 않았다({e.code}). herdr의 {name} 탭에서 폴더 신뢰 확인이 "
-                                 "떠 있으면 사용자가 직접 답하고, 같은 명령을 다시 실행한다.")
-    herdr.prompt(name, text, marker)
+        herdr.prompt(name, text, marker)
+    except herdr.HerdrError as e:
+        raise store.CosError(f"{name}이(가) 아직 준비되지 않았다({e.code}). dispatch.py screen {name}으로 화면을 본다. "
+                             f"폴더 신뢰 확인이면 사용자가 herdr의 {name} 탭에서 직접 답하고, 같은 명령을 다시 실행한다.")
     with db.open_db() as con:
         con.execute("UPDATE sessions SET status='live' WHERE name=?", (name,))
     return {"session": name, "status": "live", "cwd": str(cwd)}
@@ -105,7 +105,7 @@ def lead(me, a):
             name = next(f"lead-{i}" for i in range(1, limit + 1) if f"lead-{i}" not in used)
             proof = register(con, name, "lead")
     guide = SKILL / "references" / "lead.md"
-    return launch(name, "lead", Path(a.cwd).resolve(), proof,
+    return launch(name, "lead", Path.cwd(), proof,
                   f"너는 {name}, 범용 리드다. {guide} 를 읽고 '시작할 때'를 실행한 뒤 배정을 기다린다.", "lead.md")
 
 
@@ -234,7 +234,6 @@ def main():
         return s
 
     s = add("lead", lead)
-    s.add_argument("--cwd", default=os.getcwd())
     s.add_argument("--approved")
     s = add("assign", assign)
     s.add_argument("id")
