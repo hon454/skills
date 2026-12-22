@@ -5,11 +5,10 @@
   session.py stop --session ID                 등록을 푼다
 """
 import argparse
-import json
 import re
-import sys
 import time
 
+import cli
 import store
 
 
@@ -32,12 +31,12 @@ def stop(sid):
     return {"released": False}
 
 
-def main(argv=None):
+def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("command", choices=["start", "status", "stop"])
     p.add_argument("--takeover", action="store_true")
     p.add_argument("--session", help="SKILL.md의 ${CLAUDE_SESSION_ID}")
-    a = p.parse_args(argv)
+    a = p.parse_args()
     if a.command != "status" and not re.fullmatch(r"[0-9A-Za-z-]{8,64}", a.session or ""):
         p.error("--session에 세션 ID가 필요하다")
     if a.command == "start":
@@ -47,13 +46,8 @@ def main(argv=None):
     else:
         lock = store.read_lock()
         out = {"chief": lock and lock["session_id"], "fresh": bool(lock and store.lock_is_fresh(lock))}
-    print(json.dumps(out, ensure_ascii=False, indent=2))
+    return out
 
 
 if __name__ == "__main__":
-    sys.stdout.reconfigure(encoding="utf-8")
-    sys.stderr.reconfigure(encoding="utf-8")
-    try:
-        main()
-    except store.CosError as e:
-        sys.exit(str(e))
+    cli.run(main)
