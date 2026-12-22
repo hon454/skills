@@ -42,15 +42,22 @@ def ack(con, me, n, reject):
 def watch(session, seconds):
     with db.open_db() as con:
         me = db.whoami(con)
-    last, touched, end = 0, 0, time.monotonic() + seconds
+    last, touched, seen, end = 0, 0, None, time.monotonic() + seconds
     while time.monotonic() < end:
         if session and time.monotonic() - touched > 30:
             if not store.touch_lock(session):
                 print("chief.lock이 이 세션의 것이 아니다. 감시를 멈춘다.", flush=True)
                 return
             touched = time.monotonic()
-        with db.open_db() as con:
-            fresh = [r for r in pending(con, me) if r["id"] > last]
+        try:
+            size = store.inbox_path().stat().st_size
+        except FileNotFoundError:
+            size = 0
+        fresh = []
+        if size != seen:  # 처음 한 번은 밀린 보고도 읽는다
+            seen = size
+            with db.open_db() as con:
+                fresh = [r for r in pending(con, me) if r["id"] > last]
         for r in fresh:
             last = r["id"]
             body = " ".join(r["body"].split())

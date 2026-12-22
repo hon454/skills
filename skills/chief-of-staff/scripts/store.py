@@ -13,8 +13,9 @@ DEFAULTS = {
     "workers_per_lead": 5,
     "max_leads": 3,
     "allowed_write": [],
-    "lead": {"kind": "claude", "model": "opus", "effort": "medium", "permission_mode": "auto"},
-    "worker": {"kind": "claude", "model": "opus", "effort": "medium", "permission_mode": "auto"},
+    "herdr_session": None,
+    "lead": {"model": "opus", "effort": "medium", "permission_mode": "auto"},
+    "worker": {"model": "opus", "effort": "medium", "permission_mode": "auto"},
 }
 
 
@@ -64,6 +65,10 @@ def load_config():
 
 def lock_path():
     return home() / "chief.lock"
+
+
+def inbox_path():
+    return home() / "lead-inbox.jsonl"
 
 
 def read_lock():

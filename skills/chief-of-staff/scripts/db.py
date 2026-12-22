@@ -25,7 +25,7 @@ CREATE TABLE IF NOT EXISTS tasks(
   state TEXT NOT NULL, created TEXT NOT NULL, updated TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS sessions(
   name TEXT PRIMARY KEY, role TEXT NOT NULL CHECK(role IN ('lead','worker')), task INTEGER REFERENCES tasks(id),
-  pane TEXT, tab TEXT, proof TEXT NOT NULL, status TEXT NOT NULL CHECK(status IN ('live','stopped')), created TEXT NOT NULL);
+  pane TEXT, tab TEXT, proof TEXT NOT NULL, status TEXT NOT NULL CHECK(status IN ('starting','live','stopped')), created TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS reports(
   id INTEGER PRIMARY KEY, sender TEXT NOT NULL, recipient TEXT NOT NULL,
   request INTEGER NOT NULL REFERENCES requests(id), task INTEGER REFERENCES tasks(id),
@@ -110,7 +110,7 @@ def whoami(con):
     row = con.execute("SELECT * FROM sessions WHERE name=?", (name,)).fetchone()
     if row is None or not hmac.compare_digest(row["proof"], hashed(os.environ.get("COS_PROOF", ""))):
         raise store.CosError(f"등록되지 않은 세션이다: {name}")
-    if row["status"] != "live":
+    if row["status"] == "stopped":
         raise store.CosError(f"{name}은(는) 중지된 세션이다. 이 일은 더 하지 않는다.")
     return dict(row)
 

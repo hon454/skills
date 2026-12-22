@@ -83,7 +83,7 @@ def stage(con, me, a):
 def drop(con, me, a):
     db.need(me, "chief")
     r = db.request(con, a.id)
-    live = con.execute("SELECT s.name FROM sessions s JOIN tasks t ON s.task=t.id WHERE t.request=? AND s.status='live'",
+    live = con.execute("SELECT s.name FROM sessions s JOIN tasks t ON s.task=t.id WHERE t.request=? AND s.status!='stopped'",
                        (r["id"],)).fetchall()
     if live:
         raise store.CosError(f"먼저 작업자를 멈춘다: {', '.join(x['name'] for x in live)}")

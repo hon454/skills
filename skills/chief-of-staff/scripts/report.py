@@ -3,9 +3,11 @@
   작업자: report.py --state working|waiting|needs_user|done|failed --body 요약 [--evidence 근거]
   리드:   report.py --request R-1 --state ... --body 요약 [--evidence 근거]
 
+보고는 tracker.db에 남고, lead-inbox.jsonl에 한 줄이 붙어 받는 쪽의 감시를 깨운다.
 done에는 근거가 필요하다(실행한 명령과 종료 코드, PR 주소 등). needs_user의 body에는 질문과 추천을 쓴다.
 """
 import argparse
+import json
 
 import cli
 import db
@@ -50,7 +52,10 @@ def main():
         cur = con.execute("INSERT INTO reports(sender,recipient,request,task,state,body,evidence,created) VALUES(?,?,?,?,?,?,?,?)",
                           (me["name"], to, req, task_id, a.state, body, a.evidence, db.now()))
         db.event(con, req, me["name"], f"report:{a.state}", body + (f"\n근거: {a.evidence}" if a.evidence else ""), task_id)
-        return {"report": cur.lastrowid, "to": to, "state": a.state}
+        out = {"report": cur.lastrowid, "to": to, "state": a.state}
+    with open(store.inbox_path(), "a", encoding="utf-8", newline="\n") as f:  # 커밋된 뒤에 알린다
+        f.write(json.dumps({**out, "from": me["name"]}, ensure_ascii=False) + "\n")
+    return out
 
 
 if __name__ == "__main__":
