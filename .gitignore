@@ -1,0 +1,6 @@
+.env
+.env.*
+!.env.example
+.claude/settings.local.json
+tmp/
+.DS_Store

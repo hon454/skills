@@ -1,0 +1,15 @@
+{
+  "name": "hon454",
+  "owner": {
+    "name": "hon454",
+    "url": "https://github.com/hon454"
+  },
+  "description": "Agent skills shared across my repositories.",
+  "plugins": [
+    {
+      "name": "hon454-skills",
+      "source": "./",
+      "description": "Agent skills shared across my repositories."
+    }
+  ]
+}
